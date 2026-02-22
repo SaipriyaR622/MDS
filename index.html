@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Midnight Archive Society</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body onload="initArchive()">
+    <div class="film-grain"></div>
+    <div class="gradient-bloom"></div>
+
+    <nav id="mainNav">
+        <div class="container nav-flex">
+            <div class="nav-logo" onclick="visitUser(null)">M.A.S.</div>
+            <ul class="nav-links">
+                <li><a onclick="visitUser(null)">ARCHIVE</a></li>
+                <li><a onclick="showPage('post')">NEW ENTRY</a></li>
+                <li><a onclick="showPage('discover')">SOCIETY</a></li>
+                <li><a onclick="showPage('myspace')" class="highlight">MY SPACE</a></li>
+                <li><a onclick="logout()" class="logout-btn">LOGOUT</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div id="auth" class="page active">
+        <div class="full-center">
+            <div class="box-panel auth-card">
+                <h1 class="logo-text">M.A.S.</h1>
+                <input type="text" id="loginUser" placeholder="ENTER CURATOR ID">
+                <button class="btn" onclick="handleLogin()">ACCESS VAULT</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="profile" class="page">
+        <div class="container">
+            <div id="visitor-badge" class="visitor-banner" onclick="visitUser(null)">VISITING GUEST ARCHIVE • RETURN HOME</div>
+            
+            <div class="user-header">
+                <div class="avatar-ring"><img id="display-avatar" src=""></div>
+                <div class="user-info">
+                    <h2 id="display-username"></h2>
+                    <div class="user-stats">
+                        <p><span id="postCount">0</span> Memories</p>
+                        <p><span id="followerCount">0</span> Followers</p>
+                        <p><span id="followingCount">0</span> Following</p>
+                    </div>
+                    <p id="display-bio"></p>
+                    <div class="audio-controls" id="audio-ui" style="display:none;">
+                        <span id="now-playing">ROOM SILENT</span>
+                        <button class="btn" style="width:auto; padding:5px 12px; font-size:0.55rem; margin-left:10px; border: 1px solid var(--accent-primary);" onclick="togglePlayback()" id="play-btn">ACTIVATE AMBIENCE</button>
+                    </div>
+                    <button class="btn add-note-btn" onclick="addNote()" style="width:auto; padding:8px 15px; font-size:0.6rem; margin-top:10px;">+ ETCH STICKY NOTE</button>
+                </div>
+            </div>
+
+            <div class="archive-nav">
+                <button id="tab-watched" class="tab-btn active" onclick="switchArchive('watched')">MEMORIES</button>
+                <button id="tab-watchlist" class="tab-btn" onclick="switchArchive('watchlist')">WATCHLIST</button>
+            </div>
+
+            <div class="canvas-wrapper">
+                <div id="audio-container"></div> 
+                <div class="canvas-space" id="canvasSpace"></div>
+            </div>
+            <p class="instruction-text">CLICK TO PROJECT TRAILER • DOUBLE CLICK TO FLIP • DRAG TO ARRANGE</p>
+        </div>
+
+        <div id="trailer-modal" class="trailer-modal" onclick="closeTrailer()">
+            <div class="trailer-content" onclick="event.stopPropagation()">
+                <button class="close-trailer" onclick="closeTrailer()">×</button>
+                <div id="trailer-player"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="post" class="page">
+        <div class="container narrow full-center">
+            <div class="box-panel">
+                <h2 class="section-title">ETCH MEMORY</h2>
+                <div id="searchSection">
+                    <div class="search-wrapper">
+                        <input type="text" id="movieSearch" placeholder="Search film title..." oninput="searchFilms()">
+                        <div id="searchResults" class="search-results"></div>
+                    </div>
+                </div>
+                <div id="selectedMovie" class="selection-preview">
+                    <img id="selImg" src="">
+                    <h3 id="selTitle"></h3>
+                    <div class="status-selector-container">
+                        <div class="cinema-toggle">
+                            <input type="radio" name="movieStatus" value="watched" id="status-watched" checked>
+                            <label for="status-watched" class="toggle-item">MEMORY</label>
+                            <input type="radio" name="movieStatus" value="watchlist" id="status-watchlist">
+                            <label for="status-watchlist" class="toggle-item">WATCHLIST</label>
+                            <div class="toggle-glider"></div>
+                        </div>
+                    </div>
+                    <textarea id="movieDesc" placeholder="Pour your analysis here..."></textarea>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn" style="background: #333;" onclick="resetSearch()">CANCEL</button>
+                        <button class="btn" onclick="publish()">PUBLISH</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="myspace" class="page">
+        <div class="container full-center">
+            <div class="box-panel settings-panel">
+                <h2 class="section-title">SETTINGS</h2>
+                <label class="setting-label">ARCHIVE THEME</label>
+                <div class="theme-picker">
+                    <div class="theme-dot" onclick="setTheme('default')" style="background:#D100FF"></div>
+                    <div class="theme-dot" onclick="setTheme('crimson')" style="background:#FF0000"></div>
+                    <div class="theme-dot" onclick="setTheme('cyan')" style="background:#00F0FF"></div>
+                    <div class="theme-dot" onclick="setTheme('toxic')" style="background:#39FF14"></div>
+                    <div class="theme-dot" onclick="setTheme('gold')" style="background:#FFD700"></div>
+                </div>
+                <label class="setting-label">BOARD COLOR</label>
+                <input type="color" id="set-board-color" onchange="updateBoardColor(this.value)">
+                
+                <label class="setting-label">AMBIENT SOUNDTRACK (YOUTUBE ID)</label>
+                <input type="text" id="set-bg-music" placeholder="ID (e.g., L6X37IAtVCI)" onchange="updateMusic(this.value)">
+                
+                <label class="setting-label">MANIFESTO</label>
+                <textarea id="set-bio"></textarea>
+                <label class="setting-label">AVATAR URL</label>
+                <input type="text" id="set-avatar">
+                <button class="btn" onclick="updateProfile()">SAVE CHANGES</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="discover" class="page">
+        <div class="container">
+            <h2 class="section-title">SOCIETY</h2>
+            <div class="society-grid" id="societyDirectory"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
